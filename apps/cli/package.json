@@ -1,0 +1,16 @@
+{
+  "name": "@wirehop/cli",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "wirehop": "./dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "dependencies": {
+    "@wirehop/core": "workspace:*",
+    "@wirehop/protocol": "workspace:*"
+  }
+}
