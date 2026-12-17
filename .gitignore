@@ -1,0 +1,14 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.DS_Store
+*.log
+/received/
+/fixtures/
+/spikes/
+test-results/
+playwright-report/
+
+# Cloudflare deploy tool state
+/.wrangler/

@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "paths": {
+      "@wirehop/protocol": ["./packages/protocol/src/index.ts"],
+      "@wirehop/core": ["./packages/core/src/index.ts"]
+    }
+  },
+  "include": ["packages/*/src", "apps/*/src", "tests", "*.config.ts"],
+  "exclude": ["packages/web-core", "apps/web"]
+}
