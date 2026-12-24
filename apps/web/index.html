@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#09090b" />
+    <title>WireHop</title>
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/png" href="/icon-192.png" />
+    <link rel="apple-touch-icon" href="/icon-180.png" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body data-scene="idle" data-flow="none">
+    <!-- Icons, drawn once and used by reference. -->
+    <svg class="sprite" aria-hidden="true">
+      <symbol id="i-logo" viewBox="0 0 24 24">
+        <path d="M6 15a6 6 0 0 1 12 0" />
+        <circle cx="6" cy="16" r="2.2" class="solid" />
+        <circle cx="18" cy="16" r="2.2" class="solid" />
+      </symbol>
+      <symbol id="i-phone" viewBox="0 0 24 24">
+        <rect x="7" y="2" width="10" height="20" rx="2" />
+        <path d="M11 18h2" />
+      </symbol>
+      <symbol id="i-laptop" viewBox="0 0 24 24">
+        <rect x="4" y="5" width="16" height="11" rx="2" />
+        <path d="M2 20h20" />
+      </symbol>
+      <symbol id="i-tablet" viewBox="0 0 24 24">
+        <rect x="4" y="2" width="16" height="20" rx="2" />
+        <path d="M11 18h2" />
+      </symbol>
+      <symbol id="i-device" viewBox="0 0 24 24">
+        <rect x="3" y="4" width="18" height="12" rx="2" />
+        <path d="M8 20h8M12 16v4" />
+      </symbol>
+      <symbol id="i-file" viewBox="0 0 24 24">
+        <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+        <path d="M14 3v5h5" />
+      </symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 8v5M12 16.5v.01" />
+      </symbol>
+      <symbol id="i-qr" viewBox="0 0 24 24">
+        <rect x="3" y="3" width="7" height="7" rx="1" />
+        <rect x="14" y="3" width="7" height="7" rx="1" />
+        <rect x="3" y="14" width="7" height="7" rx="1" />
+        <path d="M14 14h3v3M21 14v.01M14 21v-.01M21 21h-3v-3" />
+      </symbol>
+      <symbol id="i-scan" viewBox="0 0 24 24">
+        <path
+          d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7 12h10"
+        />
+      </symbol>
+      <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6" /></symbol>
+      <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6" /></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24">
+        <rect x="5" y="11" width="14" height="10" rx="2" />
+        <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+      </symbol>
+      <symbol id="i-link" viewBox="0 0 24 24">
+        <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" />
+        <path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />
+      </symbol>
+    </svg>
+
+    <main>
+      <header class="topbar">
+        <div class="brand">
+          <span class="logo"
+            ><svg aria-hidden="true"><use href="#i-logo" /></svg
+          ></span>
+          <h1>WireHop</h1>
+        </div>
+        <span class="badge">Development build</span>
+      </header>
+      <p class="lead">Send files straight between two paired devices on the same network.</p>
+
+      <section id="connect" class="card stage" aria-labelledby="connect-title">
+        <h2 id="connect-title" class="visually-hidden">Connect</h2>
+
+        <!-- What is happening, as a picture. It shows the state of this device and of the
+             link; the page cannot detect devices nearby. -->
+        <div class="scene" aria-hidden="true">
+          <div class="radar">
+            <span class="ring"></span>
+            <span class="ring"></span>
+            <span class="ring"></span>
+            <span class="sweep"></span>
+            <span class="pulse"></span>
+            <span class="pulse"></span>
+          </div>
+          <div class="wire">
+            <span class="packet"></span>
+            <span class="packet"></span>
+            <span class="packet"></span>
+          </div>
+          <div class="node me">
+            <span class="avatar"
+              ><svg id="me-icon"><use href="#i-device" /></svg
+            ></span>
+            <span class="node-name">This device</span>
+          </div>
+          <div class="node peer">
+            <span class="avatar">
+              <svg id="peer-icon"><use href="#i-device" /></svg>
+              <span class="done"
+                ><svg><use href="#i-check" /></svg
+              ></span>
+            </span>
+            <span id="peer-label" class="node-name">Other device</span>
+          </div>
+        </div>
+
+        <section id="code-box" class="panel" aria-labelledby="code-title" hidden>
+          <ol class="steps" aria-hidden="true">
+            <li data-step="1"><span>1</span> Show</li>
+            <li data-step="2"><span>2</span> Reply</li>
+            <li data-step="3"><span>3</span> Connected</li>
+          </ol>
+          <h2 id="code-title">My code</h2>
+          <div class="qr-frame">
+            <canvas
+              id="code-canvas"
+              width="1"
+              height="1"
+              aria-label="QR code for the other device to scan"
+            ></canvas>
+          </div>
+          <div id="code-text-box" class="text-entry" hidden>
+            <label for="code-text">The same code as text, for the other device</label>
+            <textarea id="code-text" rows="2" readonly data-testid="my-code"></textarea>
+            <button id="copy-code" type="button">Copy text</button>
+          </div>
+        </section>
+
+        <section id="room-box" class="panel" aria-labelledby="room-title" hidden>
+          <h2 id="room-title">Scan this with the other device, or type the code there</h2>
+          <div class="qr-frame">
+            <canvas
+              id="room-canvas"
+              width="1"
+              height="1"
+              aria-label="QR code that opens this page on the other device and connects it"
+            ></canvas>
+          </div>
+          <p id="room-code" class="fingerprint" data-testid="room-code"></p>
+        </section>
+
+        <section id="scan-box" class="panel" aria-labelledby="scan-title" hidden>
+          <h2 id="scan-title">Point the camera at the other device's code</h2>
+          <div class="viewfinder">
+            <video id="scan-video" playsinline muted></video>
+            <span class="corner"></span>
+            <span class="corner"></span>
+            <span class="corner"></span>
+            <span class="corner"></span>
+            <span class="scanline"></span>
+          </div>
+          <button id="stop-scan" type="button" class="ghost">Stop scanning</button>
+        </section>
+
+        <p id="status" role="status" data-testid="status" data-state="idle">Not connected.</p>
+        <p id="status-detail" class="hint" data-testid="status-detail"></p>
+        <div class="actions">
+          <button id="show-code" type="button" class="primary" data-testid="show-code">
+            <svg aria-hidden="true"><use href="#i-qr" /></svg>Show my code
+          </button>
+          <button id="scan-code" type="button" data-testid="scan-code">
+            <svg aria-hidden="true"><use href="#i-scan" /></svg>Scan a code
+          </button>
+          <button id="reset" type="button" class="ghost" data-testid="reset" hidden>
+            Start again
+          </button>
+        </div>
+        <p class="hint how">
+          On one device tap "Show my code". Scan it with the other device, which then shows a reply;
+          scan that with the first. Either device can go first, and no internet is needed.
+        </p>
+        <!-- For a device whose camera cannot be used: the codes travel as text instead. -->
+        <button
+          id="text-toggle"
+          type="button"
+          class="link"
+          data-testid="text-toggle"
+          aria-expanded="false"
+          aria-controls="paste-box"
+        >
+          No camera? Use text instead
+        </button>
+        <div id="paste-box" class="text-entry" hidden>
+          <label for="paste-text">Paste the text copied from the other device</label>
+          <textarea
+            id="paste-text"
+            rows="2"
+            data-testid="paste-code"
+            autocapitalize="off"
+            spellcheck="false"
+          ></textarea>
+          <button id="use-paste" type="button" data-testid="use-paste">Use this text</button>
+        </div>
+      </section>
+
+      <section class="identity" aria-labelledby="identity-title">
+        <span class="lock"
+          ><svg aria-hidden="true"><use href="#i-lock" /></svg
+        ></span>
+        <div class="identity-body">
+          <h2 id="identity-title">This device's fingerprint</h2>
+          <p id="device-id" class="fingerprint" data-testid="device-id">…</p>
+          <details class="about">
+            <summary>What is this?</summary>
+            <p class="hint">
+              It is how another device knows this one. When you pair, the other device shows this
+              fingerprint and you check that it matches.
+            </p>
+            <p id="identity-note" class="hint"></p>
+            <p id="offline-note" class="hint" data-testid="offline-note"></p>
+          </details>
+        </div>
+      </section>
+
+      <section id="peer-box" class="card" aria-labelledby="peer-title" hidden>
+        <h2 id="peer-title">Other device</h2>
+        <p id="peer-id" class="fingerprint" data-testid="peer-id"></p>
+        <p id="peer-trust" class="state-line" data-testid="peer-trust" data-paired="no"></p>
+        <p id="their-trust" class="state-line hint" data-testid="their-trust"></p>
+        <div id="pair-form">
+          <p class="hint">
+            Look at the other device's screen. Its "This device" fingerprint must be the same as the
+            one above, all 13 groups. If any group differs, do not pair: something is sitting
+            between the two devices.
+          </p>
+          <label for="peer-name">A name for the other device</label>
+          <input
+            id="peer-name"
+            type="text"
+            maxlength="40"
+            autocomplete="off"
+            data-testid="peer-name"
+          />
+          <button id="pair" type="button" class="primary" data-testid="pair">
+            The fingerprints match: pair
+          </button>
+        </div>
+      </section>
+
+      <section id="transfer-box" class="card" aria-labelledby="transfer-title" hidden>
+        <h2 id="transfer-title">Files</h2>
+        <p id="transfer-note" class="hint" data-testid="transfer-note"></p>
+        <div id="send-form">
+          <label for="file-input">Choose files to offer to the other device</label>
+          <input id="file-input" type="file" multiple data-testid="file-input" />
+          <button id="send-file" type="button" class="primary" data-testid="send-file">
+            <svg aria-hidden="true"><use href="#i-up" /></svg>Offer
+          </button>
+        </div>
+        <div id="outgoing" class="transfer" data-testid="outgoing" hidden>
+          <span class="transfer-icon" aria-hidden="true">
+            <svg class="when-live"><use href="#i-up" /></svg>
+            <svg class="when-done"><use href="#i-check" /></svg>
+            <svg class="when-stopped"><use href="#i-x" /></svg>
+          </span>
+          <div class="transfer-body">
+            <p id="outgoing-text" data-testid="outgoing-text"></p>
+            <progress id="outgoing-progress" max="1" value="0"></progress>
+            <div class="actions">
+              <button id="outgoing-cancel" type="button" data-testid="outgoing-cancel">
+                Cancel
+              </button>
+              <button id="outgoing-dismiss" type="button" class="ghost">Clear</button>
+            </div>
+          </div>
+        </div>
+        <div id="incoming" class="transfer" data-testid="incoming" hidden>
+          <span class="transfer-icon" aria-hidden="true">
+            <svg class="when-live"><use href="#i-down" /></svg>
+            <svg class="when-done"><use href="#i-check" /></svg>
+            <svg class="when-stopped"><use href="#i-x" /></svg>
+          </span>
+          <div class="transfer-body">
+            <p id="incoming-text" data-testid="incoming-text"></p>
+            <progress id="incoming-progress" max="1" value="0"></progress>
+            <div class="actions">
+              <button
+                id="incoming-accept"
+                type="button"
+                class="primary"
+                data-testid="incoming-accept"
+              >
+                Accept
+              </button>
+              <button id="incoming-decline" type="button" data-testid="incoming-decline">
+                Decline
+              </button>
+              <button id="incoming-cancel" type="button" data-testid="incoming-cancel">
+                Cancel
+              </button>
+              <button id="incoming-dismiss" type="button" class="ghost">Clear</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="received-box" class="card" aria-labelledby="received-title" hidden>
+        <h2 id="received-title">Received files</h2>
+        <p class="hint">
+          Checked and complete. Save each one to keep it: files are held by this page and are
+          discarded when it is reloaded or closed.
+        </p>
+        <ul id="received-list" class="rows" data-testid="received-list"></ul>
+      </section>
+
+      <details id="paired" class="card">
+        <summary data-testid="paired-toggle">
+          <h2 id="trusted-title">
+            <span>Paired devices <span id="trusted-count" class="count">0</span></span>
+          </h2>
+        </summary>
+        <p id="trusted-note" class="hint"></p>
+        <ul id="trusted-list" class="rows" data-testid="trusted-list"></ul>
+      </details>
+
+      <section
+        id="relay-box"
+        class="card"
+        aria-labelledby="relay-title"
+        data-testid="relay-box"
+        hidden
+      >
+        <h2 id="relay-title">With the connection service</h2>
+        <p class="hint">
+          This page was loaded with a connection service. Through it one scan or a typed code is
+          enough, and paired devices connect again without a code.
+        </p>
+        <div class="actions">
+          <button id="host" type="button" data-testid="host">Start a connection</button>
+        </div>
+        <label for="join-code">Or type the code shown on the other device</label>
+        <div class="inline">
+          <input
+            id="join-code"
+            type="text"
+            maxlength="16"
+            autocomplete="off"
+            autocapitalize="characters"
+            spellcheck="false"
+            data-testid="join-code"
+          />
+          <button id="join" type="button" data-testid="join">Join</button>
+        </div>
+      </section>
+
+      <details class="card">
+        <summary><h2 id="details-title">Connection details</h2></summary>
+        <p class="hint">
+          For troubleshooting. Shows network addresses and connection state, never keys or file
+          contents.
+        </p>
+        <pre id="details" data-testid="details">No connection attempt yet.</pre>
+        <button id="copy-details" type="button">Copy details</button>
+      </details>
+    </main>
+
+    <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

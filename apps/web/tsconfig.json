@@ -1,0 +1,14 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": ["node", "vite/client"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "noEmit": true,
+    "paths": {
+      "@wirehop/web-core": ["../../packages/web-core/src/index.ts"]
+    }
+  },
+  "include": ["src", "e2e", "build", "*.config.ts"]
+}
