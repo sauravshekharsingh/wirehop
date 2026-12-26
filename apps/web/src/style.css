@@ -141,14 +141,6 @@ svg .solid {
   height: 1.3rem;
   width: 1.3rem;
 }
-.badge {
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  color: var(--muted-fg);
-  font-size: 0.72rem;
-  font-weight: 500;
-  padding: 0.1rem 0.6rem;
-}
 .lead {
   color: var(--muted-fg);
   font-size: 0.9rem;
@@ -318,26 +310,66 @@ textarea {
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
+/* Choosing files: one large target to tap, or to drop files on. The browser's own control is
+   kept for the keyboard and for screen readers, out of sight. */
+.dropzone {
+  align-items: center;
+  border: 1.5px dashed var(--input);
+  border-radius: var(--radius);
+  cursor: pointer;
+  display: grid;
+  gap: 0 0.75rem;
+  grid-template-columns: auto 1fr;
+  padding: 0.8rem 0.9rem;
+  position: relative;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+.dropzone:hover,
+.dropzone[data-over='yes'],
+.dropzone:focus-within {
+  background: var(--muted);
+  border-color: var(--fg);
+}
+.dropzone[data-chosen='yes'] {
+  border-color: var(--fg);
+  border-style: solid;
+}
+.dropzone-icon {
+  background: var(--primary);
+  border-radius: 50%;
+  color: var(--primary-fg);
+  display: grid;
+  grid-row: span 2;
+  height: 2.6rem;
+  place-items: center;
+  width: 2.6rem;
+}
+.dropzone-icon svg {
+  height: 1.2rem;
+  width: 1.2rem;
+}
+.dropzone-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+/* The button to send appears once there is something to send. */
+.dropzone[data-chosen='no'] + #send-file,
+.dropzone:not([data-chosen]) + #send-file {
+  display: none;
+}
 input[type='file'] {
-  border: 1px dashed var(--input);
-  border-radius: var(--radius-sm);
-  color: var(--muted-fg);
-  font: inherit;
-  font-size: 0.85rem;
-  max-width: 100%;
-  padding: 0.6rem;
+  height: 100%;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  position: absolute;
   width: 100%;
 }
-input[type='file']::file-selector-button {
-  background: var(--muted);
-  border: 1px solid var(--border);
-  border-radius: 0.4rem;
-  color: var(--fg);
-  cursor: pointer;
-  font: inherit;
-  font-weight: 500;
-  margin-right: 0.7rem;
-  padding: 0.3rem 0.7rem;
+#send-file {
+  min-height: 2.75rem;
 }
 #send-form,
 #pair-form {
@@ -391,6 +423,111 @@ body:not([data-scene='idle']) .stage .how {
 /* Two devices side by side need less room than the radar. */
 body[data-scene='connected'] .scene {
   height: 7rem;
+}
+
+/*
+ * Linked. The page is now about files, so everything about getting connected steps back:
+ * the stage becomes a strip with the two devices, and the way to start over is one button.
+ */
+body:is([data-link='unpaired'], [data-link='paired']) .lead,
+body:is([data-link='unpaired'], [data-link='paired']) #relay-box,
+body:is([data-link='unpaired'], [data-link='paired']) #show-code,
+body:is([data-link='unpaired'], [data-link='paired']) #scan-code,
+body:is([data-link='unpaired'], [data-link='paired']) #text-toggle,
+body:is([data-link='unpaired'], [data-link='paired']) #paste-box {
+  display: none;
+}
+body:is([data-link='unpaired'], [data-link='paired']) .stage {
+  align-items: center;
+  gap: 0.15rem 0.75rem;
+  grid-template-columns: 1fr auto;
+  justify-items: start;
+  padding: 0.75rem 0.9rem;
+  text-align: left;
+}
+body:is([data-link='unpaired'], [data-link='paired']) .scene {
+  grid-column: 1 / -1;
+  height: 4.7rem;
+  justify-self: center;
+  width: min(100%, 22rem);
+}
+body:is([data-link='unpaired'], [data-link='paired']) .node {
+  gap: 0.2rem;
+  top: 1.6rem;
+  translate: -50% -1.375rem;
+}
+body:is([data-link='unpaired'], [data-link='paired']) .wire {
+  top: calc(1.6rem - 1px);
+}
+body:is([data-link='unpaired'], [data-link='paired']) .avatar {
+  box-shadow: var(--shadow);
+  height: 2.75rem;
+  width: 2.75rem;
+}
+body:is([data-link='unpaired'], [data-link='paired']) .avatar svg {
+  height: 1.3rem;
+  width: 1.3rem;
+}
+body:is([data-link='unpaired'], [data-link='paired']) #status {
+  font-size: 0.95rem;
+}
+body:is([data-link='unpaired'], [data-link='paired']) .stage .actions {
+  grid-column: 2;
+  grid-row: 2 / span 2;
+}
+body[data-link='paired'] #status-detail,
+body[data-link='unpaired'] #transfer-box,
+#incoming[data-state='completed'] {
+  display: none;
+}
+body:is([data-link='unpaired'], [data-link='paired']) #status-detail {
+  grid-column: 1;
+}
+body:is([data-link='unpaired'], [data-link='paired']) #reset {
+  border-color: var(--input);
+  color: var(--fg);
+  min-height: 2.1rem;
+  padding: 0.25rem 0.75rem;
+}
+/* Paired: who the other device is has been settled, so identity takes one quiet block. */
+body[data-link='paired'] .identity {
+  display: none;
+}
+body[data-link='paired'] #peer-box {
+  align-items: center;
+  background: var(--ok-bg);
+  border-color: var(--ok-border);
+  box-shadow: none;
+  gap: 0.1rem 0.65rem;
+  grid-template-columns: auto 1fr;
+  padding: 0.6rem 0.85rem;
+}
+body[data-link='paired'] #peer-box h2 {
+  display: none;
+}
+body[data-link='paired'] .peer-lock {
+  display: grid;
+  grid-row: 1 / span 3;
+}
+body[data-link='paired'] #peer-trust {
+  font-size: 0.875rem;
+  font-weight: 600;
+  order: 1;
+}
+body[data-link='paired'] #their-trust {
+  font-size: 0.8rem;
+  order: 2;
+}
+body[data-link='paired'] #peer-box .state-line::before {
+  display: none;
+}
+body[data-link='paired'] #peer-id {
+  background: none;
+  border: 0;
+  color: var(--muted-fg);
+  font-size: 0.66rem;
+  order: 3;
+  padding: 0;
 }
 /* The picture gives way to the code or the camera. */
 .stage:has(.panel:not([hidden])) .scene {
@@ -742,22 +879,22 @@ body[data-done] .done {
   border: 1px solid var(--ok-border);
   border-radius: var(--radius);
   display: grid;
-  gap: 0.75rem;
+  gap: 0.65rem;
   grid-template-columns: auto 1fr;
-  padding: 0.85rem 1rem;
+  padding: 0.65rem 0.85rem;
 }
 .lock {
   background: var(--ok);
   border-radius: 50%;
   color: #fff;
   display: grid;
-  height: 2.25rem;
+  height: 1.9rem;
   place-items: center;
-  width: 2.25rem;
+  width: 1.9rem;
 }
 .lock svg {
-  height: 1.1rem;
-  width: 1.1rem;
+  height: 0.95rem;
+  width: 0.95rem;
 }
 .identity-body {
   display: grid;
@@ -772,19 +909,22 @@ body[data-done] .done {
 }
 .identity .fingerprint {
   background: none;
-  font-size: 0.85rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  line-height: 1.7;
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  line-height: 1.55;
   padding: 0;
 }
 #peer-id {
   background: var(--ok-bg);
   border: 1px solid var(--ok-border);
-  font-size: 0.85rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  line-height: 1.7;
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  line-height: 1.55;
+}
+.peer-lock {
+  display: none;
 }
 .about summary {
   color: var(--ok-fg);
@@ -881,6 +1021,28 @@ details.card:not([open]) {
   gap: 0.15rem 0.7rem;
   grid-template-columns: auto 1fr;
   padding: 0.65rem;
+}
+/* A received file: its name, and the way to keep it, on one line. */
+#received-list li {
+  grid-template-columns: auto 1fr auto;
+}
+#received-list .actions {
+  flex-wrap: nowrap;
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  margin-top: 0;
+}
+#received-list .row-title {
+  min-width: 0;
+  overflow: hidden;
+  overflow-wrap: normal;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#received-list a.button {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-fg);
 }
 .row-icon {
   background: var(--muted);
@@ -984,10 +1146,42 @@ details.card:not([open]) {
 }
 /* Someone is asking: the request draws the eye until it is answered. */
 #incoming[data-state='offered'] {
-  animation:
-    rise 0.25s ease-out,
-    attention 1.6s ease-in-out 0.25s infinite;
-  border-color: var(--fg);
+  animation: sheet-in 0.3s cubic-bezier(0.2, 1.1, 0.4, 1);
+  background: var(--card);
+  border-color: var(--border);
+  border-radius: var(--radius);
+  bottom: max(0.75rem, env(safe-area-inset-bottom));
+  box-shadow:
+    0 0 0 100vmax rgb(0 0 0 / 0.4),
+    var(--shadow-lg);
+  left: 0.75rem;
+  margin-inline: auto;
+  max-width: 32.25rem;
+  padding: 1rem;
+  position: fixed;
+  right: 0.75rem;
+  z-index: 20;
+}
+/* Room below the page, so that everything on it can still be scrolled clear of the sheet. */
+body:has(#incoming[data-state='offered']) main {
+  padding-bottom: 15rem;
+}
+#incoming[data-state='offered'] .transfer-body p {
+  font-size: 1rem;
+  font-weight: 500;
+}
+#incoming[data-state='offered'] .actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+#incoming[data-state='offered'] .actions button {
+  min-height: 2.9rem;
+}
+.transfer-meta {
+  color: var(--muted-fg);
+  font-size: 0.78rem !important;
+  font-variant-numeric: tabular-nums;
+  margin-top: -0.25rem;
 }
 .transfer[data-state='paused'] progress {
   opacity: 0.5;
@@ -1026,7 +1220,7 @@ progress::-moz-progress-bar {
 
 /* Toasts: what just happened, shown briefly. They never take a tap. */
 .toasts {
-  bottom: 1rem;
+  top: max(0.75rem, env(safe-area-inset-top));
   display: grid;
   gap: 0.5rem;
   justify-items: center;
@@ -1123,11 +1317,6 @@ progress::-moz-progress-bar {
     translate: 0 -0.2rem;
   }
 }
-@keyframes attention {
-  50% {
-    box-shadow: 0 0 0 0.3rem color-mix(in srgb, var(--fg) 14%, transparent);
-  }
-}
 @keyframes stripes {
   to {
     background-position: 1.414rem 0;
@@ -1136,13 +1325,19 @@ progress::-moz-progress-bar {
 @keyframes toast-in {
   from {
     opacity: 0;
-    translate: 0 1rem;
+    translate: 0 -1rem;
   }
 }
 @keyframes toast-out {
   to {
     opacity: 0;
-    translate: 0 0.5rem;
+    translate: 0 -0.5rem;
+  }
+}
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    translate: 0 2rem;
   }
 }
 

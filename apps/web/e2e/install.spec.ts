@@ -101,6 +101,22 @@ test('the page names a manifest and icons that the server provides', async ({
   }
 });
 
+test('the troubleshooting panel shows only when the page is opened as /debug', async ({
+  browser,
+}) => {
+  const context = await browser.newContext();
+  const page = await open(context);
+  await expect(page.locator('#debug-box')).toBeHidden();
+  await expect(page.getByText('Development build')).toHaveCount(0);
+
+  for (const address of ['/debug', '/?debug']) {
+    const asked = await context.newPage();
+    await asked.goto(address);
+    await expect(asked.getByTestId('device-id')).toHaveText(FINGERPRINT);
+    await expect(asked.locator('#debug-box')).toBeVisible();
+  }
+});
+
 test('the published scripts carry no source map', async ({ browser, request }) => {
   const page = await open(await browser.newContext());
   const scripts = await page

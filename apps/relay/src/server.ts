@@ -169,7 +169,8 @@ function serveSite(site: Site, request: IncomingMessage, response: ServerRespons
     return;
   }
   // A lookup in a fixed table: nothing in the request is ever used as a path on disk.
-  const file = site.get(path === '/' ? '/index.html' : path);
+  // `/debug` is the same page; it shows its troubleshooting panel when opened by that name.
+  const file = site.get(path === '/' || path === '/debug' ? '/index.html' : path);
   if (file === undefined) {
     send(request, response, 404, TEXT, 'not found\n');
     return;

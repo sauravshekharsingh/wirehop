@@ -172,7 +172,7 @@ describe('the generated worker', () => {
     const { dispatch, fetched } = worker({});
     await dispatch('install');
     fetched.length = 0;
-    for (const url of ['/', '/index.html', '/#j=ABCDEFGH', '/?x=1']) {
+    for (const url of ['/', '/index.html', '/#j=ABCDEFGH', '/?x=1', '/debug', '/debug?x=1']) {
       expect(await dispatch('fetch', `https://page.example${url}`)).toMatchObject({
         body: 'network /',
       });

@@ -187,6 +187,17 @@ describe('the page', () => {
     }
   });
 
+  it('serves the page under /debug as well, and under no other made-up name', async () => {
+    const base = await listen();
+    const page = await fetch(`${base}/`);
+    const debug = await fetch(`${base}/debug`);
+    expect(debug.status).toBe(200);
+    expect(debug.headers.get('content-type')).toBe(page.headers.get('content-type'));
+    expect(await debug.text()).toBe(await page.text());
+    expect((await fetch(`${base}/debug/`)).status).toBe(404);
+    expect((await fetch(`${base}/debugger`)).status).toBe(404);
+  });
+
   it('reports that it is up', async () => {
     const base = await listen();
     const response = await fetch(`${base}/healthz`);

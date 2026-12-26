@@ -76,7 +76,6 @@
           ></span>
           <h1>WireHop</h1>
         </div>
-        <span class="badge">Development build</span>
       </header>
       <p class="lead">Send files straight between two paired devices on the same network.</p>
 
@@ -225,7 +224,10 @@
       </section>
 
       <section id="peer-box" class="card" aria-labelledby="peer-title" hidden>
-        <h2 id="peer-title">Other device</h2>
+        <span class="lock peer-lock"
+          ><svg aria-hidden="true"><use href="#i-lock" /></svg
+        ></span>
+        <h2 id="peer-title">Other device's fingerprint</h2>
         <p id="peer-id" class="fingerprint" data-testid="peer-id"></p>
         <p id="peer-trust" class="state-line" data-testid="peer-trust" data-paired="no"></p>
         <p id="their-trust" class="state-line hint" data-testid="their-trust"></p>
@@ -249,14 +251,28 @@
         </div>
       </section>
 
+      <section id="received-box" class="card" aria-labelledby="received-title" hidden>
+        <h2 id="received-title">Received files</h2>
+        <p class="hint">
+          Save each file to keep it. Unsaved files are discarded when this page closes.
+        </p>
+        <ul id="received-list" class="rows" data-testid="received-list"></ul>
+      </section>
+
       <section id="transfer-box" class="card" aria-labelledby="transfer-title" hidden>
         <h2 id="transfer-title">Files</h2>
         <p id="transfer-note" class="hint" data-testid="transfer-note"></p>
         <div id="send-form">
-          <label for="file-input">Choose files to offer to the other device</label>
-          <input id="file-input" type="file" multiple data-testid="file-input" />
-          <button id="send-file" type="button" class="primary" data-testid="send-file">
-            <svg aria-hidden="true"><use href="#i-up" /></svg>Offer
+          <label id="dropzone" class="dropzone" for="file-input">
+            <span class="dropzone-icon"
+              ><svg aria-hidden="true"><use href="#i-up" /></svg
+            ></span>
+            <span id="file-summary" class="dropzone-title">Choose files to send</span>
+            <span class="hint">Up to 64 at once, sent only if accepted.</span>
+            <input id="file-input" type="file" multiple data-testid="file-input" />
+          </label>
+          <button id="send-file" type="button" class="primary" data-testid="send-file" disabled>
+            <svg aria-hidden="true"><use href="#i-up" /></svg>Send
           </button>
         </div>
         <div id="outgoing" class="transfer" data-testid="outgoing" hidden>
@@ -268,6 +284,7 @@
           <div class="transfer-body">
             <p id="outgoing-text" data-testid="outgoing-text"></p>
             <progress id="outgoing-progress" max="1" value="0"></progress>
+            <p id="outgoing-meta" class="transfer-meta"></p>
             <div class="actions">
               <button id="outgoing-cancel" type="button" data-testid="outgoing-cancel">
                 Cancel
@@ -285,6 +302,7 @@
           <div class="transfer-body">
             <p id="incoming-text" data-testid="incoming-text"></p>
             <progress id="incoming-progress" max="1" value="0"></progress>
+            <p id="incoming-meta" class="transfer-meta"></p>
             <div class="actions">
               <button
                 id="incoming-accept"
@@ -304,15 +322,6 @@
             </div>
           </div>
         </div>
-      </section>
-
-      <section id="received-box" class="card" aria-labelledby="received-title" hidden>
-        <h2 id="received-title">Received files</h2>
-        <p class="hint">
-          Checked and complete. Save each one to keep it: files are held by this page and are
-          discarded when it is reloaded or closed.
-        </p>
-        <ul id="received-list" class="rows" data-testid="received-list"></ul>
       </section>
 
       <details id="paired" class="card">
@@ -355,7 +364,8 @@
         </div>
       </section>
 
-      <details class="card">
+      <!-- For troubleshooting. Shown only when the page is opened at /debug or with ?debug. -->
+      <details id="debug-box" class="card" hidden>
         <summary><h2 id="details-title">Connection details</h2></summary>
         <p class="hint">
           For troubleshooting. Shows network addresses and connection state, never keys or file

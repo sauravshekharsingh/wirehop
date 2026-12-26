@@ -98,6 +98,11 @@ const ui = {
   codeTextBox: element('code-text-box', HTMLDivElement),
   trustedList: element('trusted-list', HTMLUListElement),
   details: element('details', HTMLPreElement),
+  debugBox: element('debug-box', HTMLDetailsElement),
+  dropzone: element('dropzone', HTMLLabelElement),
+  fileSummary: element('file-summary', HTMLSpanElement),
+  outgoingMeta: element('outgoing-meta', HTMLParagraphElement),
+  incomingMeta: element('incoming-meta', HTMLParagraphElement),
   copyDetails: element('copy-details', HTMLButtonElement),
 };
 
@@ -319,10 +324,10 @@ function describeTransfer(view: TransferView): string {
       if (batch !== undefined && last)
         return sending
           ? `Sent all ${all}. The other device checked each one arrived intact.`
-          : `Received all ${all}, each checked intact. Save them from "Received files" below.`;
+          : `Received all ${all}, each checked intact. Save them from "Received files".`;
       return sending
         ? `${place}Sent ${what}. The other device checked it arrived intact.`
-        : `${place}Received ${what}, checked intact. Save it from "Received files" below.`;
+        : `${place}Received ${what}, checked intact. Save it from "Received files".`;
     case 'stopped': {
       const why = view.reason === undefined ? 'Stopped.' : STOPPED[view.reason];
       const rest = last
@@ -340,15 +345,20 @@ function renderTransfer(
   box: HTMLDivElement,
   text: HTMLParagraphElement,
   progress: HTMLProgressElement,
+  meta: HTMLParagraphElement,
 ): void {
   box.hidden = view === undefined;
   if (view === undefined) return;
   box.dataset.state = view.state;
   box.dataset.reason = view.reason ?? '';
   text.textContent = describeTransfer(view);
-  progress.hidden =
-    view.state !== 'transferring' && view.state !== 'verifying' && view.state !== 'paused';
-  progress.value = view.size === 0 ? 1 : view.bytes / view.size;
+  const moving =
+    view.state === 'transferring' || view.state === 'verifying' || view.state === 'paused';
+  const fraction = view.size === 0 ? 1 : view.bytes / view.size;
+  progress.hidden = !moving;
+  progress.value = fraction;
+  meta.hidden = !moving;
+  meta.textContent = `${String(Math.floor(fraction * 100))}% · ${formatBytes(view.bytes)} of ${formatBytes(view.size)}`;
 }
 
 function renderTransfers(): void {
@@ -360,6 +370,8 @@ function renderTransfers(): void {
 
   const pairedHere = connected && trust.find(state.peerId) !== undefined;
   ui.sendForm.hidden = !pairedHere;
+  // Said only when something stands in the way; otherwise the page gets straight to it.
+  ui.transferNote.hidden = connected && pairedHere && state.peerTrustsUs;
   ui.transferNote.textContent = !connected
     ? 'Not connected.'
     : !pairedHere
@@ -368,13 +380,14 @@ function renderTransfers(): void {
         ? 'Each file needs the receiving device to accept it.'
         : 'The other device has not paired with this one yet, so it will refuse files from here.';
 
-  renderTransfer(outgoing, ui.outgoing, ui.outgoingText, ui.outgoingProgress);
+  renderTransfer(outgoing, ui.outgoing, ui.outgoingText, ui.outgoingProgress, ui.outgoingMeta);
   const outgoingLive = outgoing !== undefined && isLive(outgoing);
   ui.outgoingCancel.hidden = !outgoingLive;
   ui.outgoingDismiss.hidden = outgoingLive;
-  ui.sendFile.disabled = outgoingLive;
+  sendingNow = outgoingLive;
+  renderChosenFiles();
 
-  renderTransfer(incoming, ui.incoming, ui.incomingText, ui.incomingProgress);
+  renderTransfer(incoming, ui.incoming, ui.incomingText, ui.incomingProgress, ui.incomingMeta);
   const offered = incoming?.state === 'offered';
   const incomingLive = incoming !== undefined && isLive(incoming);
   ui.incomingAccept.hidden = !offered;
@@ -407,8 +420,6 @@ function noticeTransfer(direction: 'outgoing' | 'incoming', view: TransferView |
   if (view.state === 'completed') {
     celebrate();
     toast(`${sending ? 'Sent' : 'Received'} "${view.name}".`);
-  } else if (view.state === 'offered' && !sending) {
-    toast(`The other device wants to send "${view.name}".`, 'file');
   } else if (view.state === 'stopped' && view.reason !== 'cancelled-here') {
     toast(`"${view.name}" did not ${sending ? 'go through' : 'arrive'}.`, 'alert');
   }
@@ -469,6 +480,8 @@ function addReceived(file: ReceivedFile): void {
   const entry: (typeof received)[number] = { file, url: undefined };
   received.push(entry);
   renderReceived();
+  // The file to save comes into view by itself; nobody has to go looking for it.
+  ui.receivedBox.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   void file
     .blob()
     .then((blob) => {
@@ -488,6 +501,24 @@ async function removeReceived(id: string): Promise<void> {
   await entry.file.remove();
 }
 
+/** True while a file is on its way out: the next ones wait for it. */
+let sendingNow = false;
+
+/** Says what has been chosen to send, and offers the button only when there is something. */
+function renderChosenFiles(): void {
+  const files = [...(ui.fileInput.files ?? [])];
+  const total = files.reduce((sum, file) => sum + file.size, 0);
+  const first = files[0];
+  ui.fileSummary.textContent =
+    first === undefined
+      ? 'Choose files to send'
+      : files.length === 1
+        ? `${first.name} (${formatBytes(total)})`
+        : `${String(files.length)} files, ${formatBytes(total)} in total`;
+  ui.dropzone.dataset.chosen = first === undefined ? 'no' : 'yes';
+  ui.sendFile.disabled = sendingNow || first === undefined;
+}
+
 function offerChosenFile(): void {
   const files = [...(ui.fileInput.files ?? [])];
   if (files.length === 0) {
@@ -505,6 +536,7 @@ function offerChosenFile(): void {
     ),
   );
   ui.fileInput.value = '';
+  renderChosenFiles();
 }
 
 /**
@@ -517,6 +549,17 @@ function isBusy(): boolean {
 }
 
 function render(state: ConnectionState): void {
+  // Once two devices are linked the page is about files, and the rest steps back.
+  const link =
+    state.kind !== 'connected'
+      ? 'none'
+      : trust.find(state.peerId) === undefined
+        ? 'unpaired'
+        : 'paired';
+  // The layout changes with the link, so the page starts again from its top.
+  if (document.body.dataset.link !== link && link !== 'none') window.scrollTo(0, 0);
+  document.body.dataset.link = link;
+  ui.reset.textContent = state.kind === 'connected' ? 'Disconnect' : 'Start again';
   renderPeer(state);
   renderTransfers();
   const viaRelay = relayStep !== 'none';
@@ -590,7 +633,7 @@ function render(state: ConnectionState): void {
         'connected',
         'Connected directly.',
         known === undefined
-          ? 'This device has not paired with the other one. Compare fingerprints below.'
+          ? 'Compare the two fingerprints below, then pair.'
           : `This is "${known.name}", a device you paired with.`,
       );
       break;
@@ -1180,6 +1223,21 @@ const act = (run: () => unknown): (() => void) => {
 const cancelTransfer = (direction: TransferDirection): (() => void) =>
   act(() => engine?.cancel(direction));
 ui.sendFile.addEventListener('click', act(offerChosenFile));
+ui.fileInput.addEventListener('change', renderChosenFiles);
+// On a computer, files can be dropped onto the same place.
+ui.dropzone.addEventListener('dragover', (event) => {
+  event.preventDefault();
+  ui.dropzone.dataset.over = 'yes';
+});
+ui.dropzone.addEventListener('dragleave', () => delete ui.dropzone.dataset.over);
+ui.dropzone.addEventListener('drop', (event) => {
+  event.preventDefault();
+  delete ui.dropzone.dataset.over;
+  const dropped = event.dataTransfer?.files;
+  if (dropped === undefined || dropped.length === 0) return;
+  ui.fileInput.files = dropped;
+  renderChosenFiles();
+});
 ui.outgoingCancel.addEventListener('click', cancelTransfer('outgoing'));
 ui.outgoingDismiss.addEventListener(
   'click',
@@ -1257,6 +1315,11 @@ function setControls(enabled: boolean): void {
   ui.usePaste.disabled = !enabled;
 }
 
+// The troubleshooting panel is for whoever asks for it: the page opened as /debug or ?debug.
+ui.debugBox.hidden = !(
+  location.pathname.replace(/\/+$/, '') === '/debug' ||
+  new URLSearchParams(location.search).has('debug')
+);
 showOwnDevice();
 render({ kind: 'idle' });
 renderTrusted();

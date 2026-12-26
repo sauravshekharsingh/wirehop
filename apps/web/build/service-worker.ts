@@ -62,7 +62,8 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (event.request.method !== 'GET' || url.origin !== self.location.origin) return;
-  const path = url.pathname === '/index.html' ? '/' : url.pathname;
+  // The page under its other names: the file itself, and the troubleshooting view.
+  const path = url.pathname === '/index.html' || url.pathname === '/debug' ? '/' : url.pathname;
   if (!FILES.includes(path)) return;
   event.respondWith(
     caches
