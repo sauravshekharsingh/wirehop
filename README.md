@@ -1,11 +1,26 @@
 # WireHop
 
+<p align="center">
+  <img src="docs/screenshots/hero.png" alt="WireHop: send files straight from device to device" width="100%" />
+</p>
+
 Send files directly between a phone and a computer on the same network, from a web page.
 There is no account, no upload to a cloud and no application to install: two devices scan
 each other's QR code, connect to each other over WebRTC, and the file travels straight from
 one to the other.
 
 Try it at <https://wirehop-cyl.pages.dev>. Open the page on both devices.
+
+<p align="center">
+  <img src="docs/screenshots/home.png" alt="Start screen" width="19%" />
+  <img src="docs/screenshots/show-code.png" alt="Showing a QR code for the other device to scan" width="19%" />
+  <img src="docs/screenshots/connected.png" alt="Connected to a paired device" width="19%" />
+  <img src="docs/screenshots/offer.png" alt="An incoming file waiting to be accepted" width="19%" />
+  <img src="docs/screenshots/received.png" alt="A received and verified file" width="19%" />
+</p>
+<p align="center">
+  <sub>Start &nbsp;·&nbsp; Show a code &nbsp;·&nbsp; Connected and paired &nbsp;·&nbsp; Incoming file &nbsp;·&nbsp; Received</sub>
+</p>
 
 ## What it does
 
